@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "SHIVAX PHONE REPAIR",
+  "short_name": "SHIVAX",
+  "description": "Premium mobile repair and shop management",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f7ff",
+  "theme_color": "#172fae",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
