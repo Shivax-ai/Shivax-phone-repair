@@ -62,7 +62,7 @@ nav{border-radius:22px 22px 0 0;box-shadow:0 -8px 24px rgba(35,58,135,.06)}
 </section>
 <section class="page" id="rent"><div class="headrow"><button class="back" onclick="go('home')">←</button><h2>Daily Rent</h2></div><div class="panel"><h4>आज का / नया Rent</h4><form id="rentForm"><label>Rent Amount (₹)</label><input name="amount" type="number" min="1" required placeholder="जैसे 500"><label>Payment Date</label><input name="date" type="date" required><label>Payment Mode</label><select name="mode"><option>Cash</option><option>UPI / Bank</option></select><label>Note</label><input name="note" placeholder="Daily shop rent"><button class="btn full">Save Rent Entry</button></form></div><div class="panel"><h4>Rent History</h4><div id="rentList"></div></div></section>
 <section class="page" id="dues"><div class="headrow"><button class="back" onclick="go('home')">←</button><h2>Customer Due</h2></div><div class="panel"><h4>ग्राहक का बाकी हिसाब</h4><p class="muted">हर Job का कुल Amount, Payment History, बाकी Due और WhatsApp Receipt यहाँ मिलेगा। WhatsApp Receipt भेजने के लिए Customer का सही mobile number होना चाहिए।</p><div id="dueList"></div></div></section>
-<section class="page" id="jobadd"><div class="headrow"><button class="back" onclick="go('home')">←</button><h2>New Repair Job</h2></div><div class="panel"><form id="jobForm"><div class="formgrid"><div><label>Customer Name *</label><input name="customer" required></div><div><label>Mobile Number *</label><input name="phone" required inputmode="tel"></div><div><label>Phone Model *</label><input name="model" required></div><div><label>IMEI</label><input name="imei"></div><div class="wide"><label>Customer Problem *</label><textarea name="problem" rows="2" required placeholder="Customer phone kis problem ke liye laya?"></textarea></div><div><label>Job Amount (₹)</label><input name="amount" type="number" min="0" value="0"></div><div><label>Advance Received (₹)</label><input name="advance" type="number" min="0" value="0"></div><div><label>Status</label><select name="status"><option>Pending</option><option>In Progress</option><option>Completed</option></select></div><div><label>Parts Used</label><input name="parts"></div><div><label>Parts Cost (₹)</label><input name="partsCost" type="number" min="0" value="0"></div><div><label>Warranty (Months)</label><input name="warrantyMonths" type="number" min="0" value="0" placeholder="जैसे 3"></div><div><label>Warranty Start Date</label><input name="warrantyStartDate" type="date"></div><div><label>Warranty Expiry (Auto)</label><input name="warrantyExpiry" type="date" readonly></div><div class="wide"><label>Before Repair Photo</label><input name="beforePhotoFile" type="file" accept="image/*" capture="environment"></div><div class="wide"><label>After Repair Photo</label><input name="afterPhotoFile" type="file" accept="image/*" capture="environment"></div><div class="wide"><label>Extra Notes</label><textarea name="notes" rows="2"></textarea></div></div><button class="btn full">Save Repair Job</button></form></div></section>
+<section class="page" id="jobadd"><div class="headrow"><button class="back" onclick="go('home')">←</button><h2>New Repair Job</h2></div><div class="panel"><form id="jobForm"><div class="formgrid"><div><label>Customer Name *</label><input name="customer" required></div><div><label>Mobile Number *</label><input name="phone" required inputmode="tel"></div><div><label>Phone Model *</label><input name="model" required></div><div><label>IMEI</label><input name="imei"></div><div class="wide"><label>Customer Problem *</label><textarea name="problem" rows="2" required placeholder="Customer phone kis problem ke liye laya?"></textarea></div><div><label>Job Amount (₹)</label><input name="amount" type="number" min="0" value="0"></div><div><label>Advance Received Total (₹)</label><input name="advance" type="number" min="0" value="0"></div><div><label>Advance Payment Mode</label><select name="advanceMode" id="advanceMode"><option value="Cash">Cash</option><option value="UPI / Bank">GPay / UPI</option><option value="Mixed">Cash + GPay / UPI</option></select></div><div id="advanceSplitFields" class="wide" style="display:none"><div class="formgrid"><div><label>Advance Cash (₹)</label><input name="advanceCash" type="number" min="0" value="0"></div><div><label>Advance GPay / UPI (₹)</label><input name="advanceUPI" type="number" min="0" value="0"></div></div><small class="muted">Cash + UPI का जोड़ Advance Received Total के बराबर होना चाहिए।</small></div><div><label>Status</label><select name="status"><option>Pending</option><option>In Progress</option><option>Completed</option></select></div><div><label>Parts Used</label><input name="parts"></div><div><label>Parts Cost (₹)</label><input name="partsCost" type="number" min="0" value="0"></div><div><label>Warranty (Months)</label><input name="warrantyMonths" type="number" min="0" value="0" placeholder="जैसे 3"></div><div><label>Warranty Start Date</label><input name="warrantyStartDate" type="date"></div><div><label>Warranty Expiry (Auto)</label><input name="warrantyExpiry" type="date" readonly></div><div class="wide"><label>Before Repair Photo</label><input name="beforePhotoFile" type="file" accept="image/*" capture="environment"></div><div class="wide"><label>After Repair Photo</label><input name="afterPhotoFile" type="file" accept="image/*" capture="environment"></div><div class="wide"><label>Extra Notes</label><textarea name="notes" rows="2"></textarea></div></div><button class="btn full">Save Repair Job</button></form></div></section>
 <section class="page" id="jobedit">
 <div class="headrow"><button class="back" onclick="go('jobs')">←</button><h2>Edit Repair Job</h2></div>
 <div class="panel">
@@ -147,11 +147,20 @@ function linkLegacyAdvancePayments(){
 function receiveJobPayment(id){
   const j=db.jobs.find(x=>Number(x.id)===Number(id));if(!j)return;
   const due=jobDue(j);if(due<=0){alert('इस Job का कोई बाकी Due नहीं है।');return;}
-  const raw=prompt('कितना Payment मिला? बाकी Due: ₹'+due);if(raw===null)return;
+  const raw=prompt('कितना कुल Payment मिला? बाकी Due: ₹'+due);if(raw===null)return;
   const amount=Number(raw);if(!Number.isFinite(amount)||amount<=0||amount>due){alert('कृपया सही Amount डालें, जो बाकी Due से अधिक न हो।');return;}
-  const modeRaw=prompt('Payment mode लिखें: Cash या UPI / Bank','Cash');if(modeRaw===null)return;
-  const mode=/upi|bank/i.test(modeRaw)?'UPI / Bank':'Cash';
-  db.payments.push({title:j.customer+' · '+j.model,amount,mode,date:today(),jobId:j.id});
+  const modeRaw=prompt('Payment mode लिखें: Cash, UPI या Mixed (Cash + UPI)','Cash');if(modeRaw===null)return;
+  const title=j.customer+' · '+j.model, date=today();
+  if(/mixed|split|दोनों/i.test(modeRaw)){
+    const cashRaw=prompt('Cash में कितने मिले? कुल ₹'+amount);if(cashRaw===null)return;
+    const cash=Number(cashRaw),upi=amount-cash;
+    if(!Number.isFinite(cash)||cash<0||cash>amount){alert('Cash amount सही डालें।');return;}
+    if(cash>0)db.payments.push({title,amount:cash,mode:'Cash',date,jobId:j.id});
+    if(upi>0)db.payments.push({title,amount:upi,mode:'UPI / Bank',date,jobId:j.id});
+  }else{
+    const mode=/upi|gpay|bank/i.test(modeRaw)?'UPI / Bank':'Cash';
+    db.payments.push({title,amount,mode,date,jobId:j.id});
+  }
   persist();go('dues');
 }
 function whatsappJobStatus(id){
@@ -409,9 +418,19 @@ async function saveRepairJob(e){
     const expiry=addWarrantyMonths(warrantyStartDate,months);
     const job={...d,id,amount:+d.amount,advance:+d.advance,partsCost:+d.partsCost||0,warrantyMonths:months,warrantyStartDate,warrantyExpiry:expiry,beforePhoto:before,afterPhoto:after,date:today()};
     delete job.beforePhotoFile;delete job.afterPhotoFile;
+    const advanceMode=d.advanceMode||'Cash';
+    if(job.advance>0){
+      if(advanceMode==='Mixed'){
+        const cash=Number(d.advanceCash||0),upi=Number(d.advanceUPI||0);
+        if(cash<0||upi<0||Math.abs(cash+upi-job.advance)>0.009){alert('Cash और GPay / UPI का जोड़ Advance Received Total के बराबर होना चाहिए।');return;}
+        if(cash>0)db.payments.push({title:job.customer+' · '+job.model,amount:cash,mode:'Cash',date:today(),jobId:id});
+        if(upi>0)db.payments.push({title:job.customer+' · '+job.model,amount:upi,mode:'UPI / Bank',date:today(),jobId:id});
+      }else{
+        db.payments.push({title:job.customer+' · '+job.model,amount:job.advance,mode:advanceMode,date:today(),jobId:id});
+      }
+    }
     db.jobs.push(job);
-    if(job.advance>0)db.payments.push({title:job.customer+' · '+job.model,amount:job.advance,mode:'Cash',date:today(),jobId:id});
-    persist();form.reset();form.elements.warrantyStartDate.value=localISODate();updateWarrantyExpiry(form);go('jobs');
+    persist();form.reset();form.elements.warrantyStartDate.value=localISODate();updateWarrantyExpiry(form);toggleAdvanceSplit();go('jobs');
   }catch(err){alert(err.message||'Photo save नहीं हो पाई।');}
 }
 
@@ -451,6 +470,9 @@ if(!$('editJobForm').dataset.editWarrantyAutoBound){
   $('editJobForm').elements.warrantyStartDate.addEventListener('change',()=>updateWarrantyExpiry($('editJobForm')));
   $('editJobForm').elements.warrantyMonths.addEventListener('input',()=>updateWarrantyExpiry($('editJobForm')));
 }
+
+function toggleAdvanceSplit(){const mode=$('advanceMode');const box=$('advanceSplitFields');if(mode&&box)box.style.display=mode.value==='Mixed'?'block':'none';}
+$('advanceMode')?.addEventListener('change',toggleAdvanceSplit);toggleAdvanceSplit();
 
 initWarrantyAutoDate();
 
